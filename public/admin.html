@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ניהול שיעורים</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="container">
+    <section id="login-view" class="hidden">
+      <h1>כניסת מורה</h1>
+      <form id="login-form" class="card" novalidate>
+        <div class="field">
+          <label for="password">סיסמה</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="primary">כניסה</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+    <button onclick="choose('1')">אפשרות 1</button>
+    <button onclick="choose(2)">אפשרות 2</button>
+    <input type="date">
+    <form>
+    <p style="color: aqua;">בחרי צבע:</p>
+
+    <label>
+      <input type="radio" name="color" value="red" checked>
+      אדום
+    </label><br>
+
+    <label>
+      <input type="radio" name="color" value="blue">
+      כחול
+    </label><br>
+
+    <label>
+      <input type="radio" name="color" value="green">
+      ירוק
+    </label><br><br>
+
+    <button type="submit">שליחה</button>
+  </form>
+<input type="text" id="myInput"/>
+<label for="myInput" id="l-my-input"></label>
+<button onclick="checkEmptyInput()">בדוק תקינות מסמך</button>
+
+    <section id="main-view" class="hidden">
+      <header class="top">
+        <h1>התלמידים שלי</h1>
+        <button id="logout-btn" type="button" class="secondary">יציאה</button>
+      </header>
+
+      <form id="add-form" class="card" novalidate>
+        <h2>הוספת תלמיד</h2>
+        <div class="field">
+          <label for="name">שם</label>
+          <input id="name" type="text" autocomplete="off" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="phone">טלפון</label>
+          <input id="phone" type="tel" class="ltr" inputmode="tel" autocomplete="off" placeholder="050-1234567" required>
+        </div>
+        <button type="submit" class="primary">הוספה</button>
+        <p id="add-error" class="error" role="alert"></p>
+      </form>
+
+      <section class="card">
+        <h2>רשימת תלמידים</h2>
+        <p id="empty-msg" class="muted hidden">עדיין אין תלמידים.</p>
+        <ul id="students" class="students"></ul>
+      </section>
+    </section>
+  </main>
+  <script src="/admin.js"></script>
+</body>
+</html>
