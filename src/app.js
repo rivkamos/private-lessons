@@ -9,6 +9,8 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const SESSION_COOKIE = 'sid';
 const INVALID_LINK_MESSAGE = 'הקישור אינו תקין. יש לפנות למורה.';
 
+function a(){}
+
 function parseCookies(header) {
   const out = {};
   if (!header) return out;
