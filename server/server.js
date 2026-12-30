@@ -5,9 +5,9 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const { openDb } = require('./db');
-const { systemClock } = require('./clock');
-const { createServices } = require('./services');
-const { createApp } = require('./app');
+const { systemClock } = require('./infrastructure/clock');
+const { createServices } = require('./application');
+const { createApp } = require('./interfaces/http/app');
 
 const password = process.env.TEACHER_PASSWORD;
 if (!password || password.length < 8) {

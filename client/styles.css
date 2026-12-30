@@ -1,0 +1,450 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f7f9fc;
+  --card: #ffffff;
+  --text: #1c2b45;
+  --muted: #5d6b82;
+  --primary: #31548f;
+  --primary-dark: #254170;
+  --tint: #e9eff8;
+  --grid: rgba(49, 84, 143, 0.09);
+  --danger: #a8323a;
+  --success: #1f7a54;
+  --border: #dde4ee;
+  --field-border: #c3cede;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(28, 43, 69, 0.04), 0 8px 24px rgba(28, 43, 69, 0.06);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Hebrew", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* דף משבצות של מחברת מתמטיקה, דוהה כלפי מטה */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 320px;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: center top;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent);
+  mask-image: linear-gradient(#000 30%, transparent);
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+}
+
+header.top,
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.card-head {
+  margin-bottom: 16px;
+}
+
+.card-head h2 {
+  margin: 0;
+}
+
+.card-head button.primary {
+  width: auto;
+}
+
+dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 64px rgba(28, 43, 69, 0.22);
+  background: var(--card);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgba(28, 43, 69, 0.45);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+
+/* סימן: מערכת צירים ופרבולה */
+h1::before {
+  content: "";
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='white' stroke-linecap='round'%3E%3Cpath d='M8 31h28M22 8v28' stroke-width='1.5' opacity='.45'/%3E%3Cpath d='M11 12q11 37 22 0' stroke-width='2.5'/%3E%3C/svg%3E") center / cover;
+}
+
+#login-view > h1,
+#student-view > h1 {
+  margin-bottom: 24px;
+}
+
+#login-view {
+  max-width: 400px;
+  margin: 48px auto 0;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.card > p:first-child {
+  margin-top: 0;
+}
+
+.card > p:last-child {
+  margin-bottom: 0;
+}
+
+label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+input[type="url"],
+input[type="number"],
+select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  font: inherit; /* לפחות 16px, מונע זום אוטומטי ב־iOS */
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input[type="date"],
+input[type="time"] {
+  width: auto;
+}
+
+input::placeholder {
+  color: #8a96aa;
+}
+
+input:hover {
+  border-color: var(--primary);
+}
+
+input[type="radio"] {
+  accent-color: var(--primary);
+}
+
+input:focus,
+button:focus-visible {
+  outline: 3px solid rgba(49, 84, 143, 0.3);
+  outline-offset: 1px;
+}
+
+input.ltr {
+  direction: ltr;
+  text-align: left;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--tint);
+  color: var(--primary-dark);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  min-height: 44px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+button:hover {
+  background: #dce6f4;
+}
+
+button.primary {
+  background: var(--primary);
+  color: #fff;
+  width: 100%;
+}
+
+button.primary:hover {
+  background: var(--primary-dark);
+}
+
+button.secondary:hover {
+  border-color: var(--field-border);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.error {
+  color: var(--danger);
+  margin: 8px 0 0;
+  min-height: 1.5em;
+}
+
+.success {
+  color: var(--success);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+ul.students {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+ul.students li {
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+}
+
+ul.students li:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+ul.students li:last-child {
+  padding-bottom: 0;
+}
+
+.student-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.student-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.phone {
+  direction: ltr;
+  unicode-bidi: embed;
+  font-variant-numeric: tabular-nums;
+}
+
+.link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.link-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  background: var(--bg);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.link-row button {
+  min-width: 104px;
+}
+
+.highlight {
+  animation: flash 2s ease-out;
+}
+
+@keyframes flash {
+  from {
+    background: var(--tint);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.center {
+  text-align: center;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 16px 0 8px;
+}
+
+.tabs,
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tabs {
+  margin-bottom: 12px;
+}
+
+button[aria-pressed="true"],
+button[aria-pressed="true"]:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+ul.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li.row {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.day-title {
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  margin: 12px 0 8px;
+}
+
+#booked-link {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding-top: 20px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  h1 {
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#range-label {
+  order: -1;
+  width: 100%;
+  text-align: center;
+}
+
+li.lesson {
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+}
+
+li.lesson:first-child {
+  border-top: none;
+}
+
+li.lesson button {
+  margin-top: 8px;
+}
+
+.zoom-link {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+li.cancelled .phone,
+li.cancelled .student-name {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.status {
+  color: var(--danger);
+  font-size: 0.875rem;
+}

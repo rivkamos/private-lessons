@@ -1,7 +1,7 @@
 'use strict';
 
-const { openDb } = require('../src/db');
-const { createServices } = require('../src/services');
+const { openDb } = require('../server/db');
+const { createServices } = require('../server/application');
 
 const PASSWORD = 'correct-horse-battery';
 

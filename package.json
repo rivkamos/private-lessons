@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "description": "מערכת לקביעת שיעורים פרטיים במתמטיקה",
-  "main": "src/server.js",
+  "main": "server/server.js",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
     "test": "node --test \"test/**/*.test.js\""
   },
   "engines": {

@@ -23,6 +23,7 @@
 ```bash
 npm install
 npm start      # http://localhost:3000/admin
+npm run dev    # הפעלה מחדש אוטומטית בשינוי בקוד השרת
 npm test       # node:test
 ```
 
@@ -31,18 +32,19 @@ npm test       # node:test
 ## ארכיטקטורה
 
 ```
-src/server.js       נקודת כניסה: env, DB, שעון אמיתי
-src/app.js          נתיבי Express בלבד: קלט, הרשאה, תרגום לתשובת HTTP
-src/db.js           סכמת SQLite (מקום יחיד לסכמה)
-src/clock.js        שעון מערכת
-src/services/       כל הלוגיקה העסקית, בלי HTTP
-public/             admin.* (מורה), student.* (תלמיד), styles.css
-test/               node:test עם DB בזיכרון ושעון מדומה (test/helpers.js)
+server/server.js         נקודת כניסה: env, DB, שעון אמיתי
+server/domain/           errors.js, time.js; לא תלוי בשכבות אחרות
+server/application/      שכבת השירות: כל הלוגיקה העסקית, בלי HTTP
+server/interfaces/http/  app.js (נתיבים: קלט, הרשאה, תשובת HTTP), loginLimiter.js
+server/infrastructure/   clock.js (שעון מערכת)
+server/db/               סכמת SQLite וחיבור (מקום יחיד לסכמה)
+client/              admin.* (מורה), student.* (תלמיד), styles.css
+test/                node:test עם DB בזיכרון ושעון מדומה (test/helpers.js)
 ```
 
-- **שכבת השירות** (`src/services`): כל הלוגיקה והוולידציה כאן. לא מכירה את `req`/`res`. כל שירות נבנה בפונקציית `createXService({ db, clock, ... })` ונרשם ב־`services/index.js`.
+- **שכבת השירות** (`server/application`): כל הלוגיקה והוולידציה כאן. לא מכירה את `req`/`res`. כל שירות נבנה בפונקציית `createXService({ db, clock, ... })` ונרשם ב־`application/index.js`.
 - **הזרקת תלות**: מסד ושעון תמיד מוזרקים. אסור לקרוא ל־`new Date()` או `Date.now()` בשכבת השירות; משתמשים ב־`clock.now()`.
-- **שגיאות קלט**: זורקים `ValidationError(message, field)` מ־`services/errors.js`. ה־error handler ב־`app.js` הופך אותה ל־400.
+- **שגיאות קלט**: זורקים `ValidationError(message, field)` מ־`domain/errors.js`. ה־error handler ב־`app.js` הופך אותה ל־400.
 - **שאילתות**: `db.prepare` פעם אחת בבניית השירות, עם פרמטרים (`?`) בלבד. בלי שרשור מחרוזות ל־SQL.
 - **פעולות מרובות שלבים** (קביעה, סדרה, ביטול סדרה): בתוך `db.transaction`, כדי שלא תישאר תוצאה חלקית ושלא ייקבעו שני שיעורים על אותה שעה.
 - **המרת שורות**: כל שירות ממיר שורת DB (snake_case) לאובייקט (camelCase) בפונקציה אחת (למשל `toStudent`).

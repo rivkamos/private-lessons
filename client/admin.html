@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ניהול שיעורים</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="container">
+    <section id="login-view" class="hidden">
+      <h1>כניסת מורה</h1>
+      <form id="login-form" class="card" novalidate>
+        <div class="field">
+          <label for="password">סיסמה</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="primary">כניסה</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="main-view" class="hidden">
+      <header class="top">
+        <h1>ניהול שיעורים</h1>
+        <button id="logout-btn" type="button" class="secondary">יציאה</button>
+      </header>
+
+      <section class="card">
+        <h2>יומן שיעורים</h2>
+        <div id="view-tabs" class="tabs">
+          <button type="button" class="secondary" data-view="day">יום</button>
+          <button type="button" class="secondary" data-view="week">שבוע</button>
+          <button type="button" class="secondary" data-view="month">חודש</button>
+        </div>
+        <div class="row">
+          <button id="prev-btn" type="button" class="secondary">הקודם</button>
+          <strong id="range-label"></strong>
+          <button id="next-btn" type="button" class="secondary">הבא</button>
+        </div>
+        <p id="no-lessons" class="muted hidden">אין שיעורים בתקופה הזו.</p>
+        <ul id="lessons" class="list"></ul>
+      </section>
+
+      <form id="window-form" class="card" novalidate>
+        <h2>שעות הלימוד השבועיות</h2>
+        <p id="no-windows" class="muted hidden">עדיין לא הוגדרו שעות. תלמידים לא יכולים לקבוע שיעור.</p>
+        <ul id="windows" class="list"></ul>
+        <div class="field">
+          <label for="weekday">יום</label>
+          <select id="weekday">
+            <option value="0">ראשון</option>
+            <option value="1">שני</option>
+            <option value="2">שלישי</option>
+            <option value="3">רביעי</option>
+            <option value="4">חמישי</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="from-time">משעה</label>
+          <input id="from-time" type="time" required>
+          <label for="to-time">עד שעה</label>
+          <input id="to-time" type="time" required>
+        </div>
+        <button type="submit" class="primary">הוספת שעות</button>
+        <p id="window-error" class="error" role="alert"></p>
+      </form>
+
+      <form id="settings-form" class="card" novalidate>
+        <h2>הגדרות</h2>
+        <div class="field">
+          <label for="zoomLink">קישור זום קבוע</label>
+          <input id="zoomLink" type="url" class="ltr" placeholder="https://zoom.us/j/…">
+        </div>
+        <div class="field">
+          <label for="bufferMinutes">מרווח בין שיעורים (בדקות)</label>
+          <input id="bufferMinutes" type="number" min="0" max="120" step="1">
+        </div>
+        <button type="submit" class="primary">שמירה</button>
+        <p id="settings-saved" role="status"></p>
+        <p id="settings-error" class="error" role="alert"></p>
+      </form>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>רשימת תלמידים</h2>
+          <button id="open-add-btn" type="button" class="primary">הוספת תלמיד</button>
+        </div>
+        <p id="empty-msg" class="muted hidden">עדיין אין תלמידים.</p>
+        <ul id="students" class="students"></ul>
+      </section>
+    </section>
+
+    <dialog id="add-dialog" aria-labelledby="add-title">
+      <form id="add-form" novalidate>
+        <h2 id="add-title">הוספת תלמיד</h2>
+        <div class="field">
+          <label for="name">שם</label>
+          <input id="name" type="text" autocomplete="off" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="phone">טלפון</label>
+          <input id="phone" type="tel" class="ltr" inputmode="tel" autocomplete="off" placeholder="050-1234567" required>
+        </div>
+        <p id="add-error" class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="submit" class="primary">הוספה</button>
+          <button id="cancel-add-btn" type="button" class="secondary">ביטול</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

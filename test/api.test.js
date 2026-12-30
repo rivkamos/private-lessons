@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { PASSWORD, makeServices } = require('./helpers');
-const { createApp } = require('../src/app');
+const { createApp } = require('../server/interfaces/http/app');
 
 async function startServer() {
   const { services, clock } = makeServices();
@@ -130,6 +130,62 @@ test('API', async (t) => {
     assert.equal(a.text, b.text);
     assert.match(a.text, /dir="rtl"/);
     assert.equal(a.headers.get('referrer-policy'), 'no-referrer');
+  });
+
+  await t.test('booking flow: only one student gets the slot, teacher sees it', async () => {
+    const cookie = await login();
+    assert.equal((await request('/api/teacher/lessons')).status, 401);
+    assert.equal((await request('/api/teacher/availability', { method: 'PUT', body: { windows: [] } })).status, 401);
+    assert.equal((await request('/api/teacher/settings')).status, 401);
+
+    const windows = [0, 1, 2, 3, 4].map((weekday) => ({ weekday, start: '10:00', end: '13:00' }));
+    await request('/api/teacher/availability', { method: 'PUT', cookie, body: { windows } });
+    await request('/api/teacher/settings', {
+      method: 'PUT',
+      cookie,
+      body: { zoomLink: 'https://zoom.us/j/1', bufferMinutes: 15 },
+    });
+    const links = [];
+    for (const name of ['אורי', 'נועה']) {
+      const res = await request('/api/teacher/students', { method: 'POST', cookie, body: { name, phone: '0501234567' } });
+      links.push('/api/student/' + res.json.student.linkToken);
+    }
+
+    const slots = await request(links[0] + '/slots');
+    const { startsAt } = slots.json.days[0].slots[0];
+    const [a, b] = await Promise.all(
+      links.map((l) => request(l + '/lessons', { method: 'POST', body: { startsAt } }))
+    );
+    assert.deepEqual([a.status, b.status].sort(), [201, 400]);
+    assert.equal([a, b].find((r) => r.status === 201).json.lesson.zoomLink, 'https://zoom.us/j/1');
+
+    const calendar = await request('/api/teacher/lessons?view=month', { cookie });
+    assert.equal(calendar.json.lessons.length, 1);
+
+    const bad = '/api/student/' + 'A'.repeat(43);
+    assert.equal((await request(bad + '/slots')).status, 404);
+    assert.equal((await request(bad + '/lessons', { method: 'POST', body: { startsAt } })).status, 404);
+  });
+
+  await t.test('student cancels own lesson only', async () => {
+    const cookie = await login();
+    const links = [];
+    for (const name of ['שיר', 'טל']) {
+      const res = await request('/api/teacher/students', { method: 'POST', cookie, body: { name, phone: '0501234567' } });
+      links.push('/api/student/' + res.json.student.linkToken);
+    }
+    const slots = await request(links[0] + '/slots');
+    const { startsAt } = slots.json.days.at(-1).slots[0];
+    const booked = await request(links[0] + '/lessons', { method: 'POST', body: { startsAt } });
+    const path = '/lessons/' + booked.json.lesson.id + '/cancel';
+
+    assert.deepEqual((await request(links[1] + '/lessons')).json.lessons, []);
+    assert.equal((await request(links[1] + path, { method: 'POST', body: {} })).status, 400);
+    assert.equal((await request(links[0] + path, { method: 'POST' })).status, 415);
+    const res = await request(links[0] + path, { method: 'POST', body: {} });
+    assert.equal(res.status, 200);
+    assert.equal(res.json.lesson.status, 'cancelled_by_student');
+    assert.equal((await request('/api/student/garbage' + path, { method: 'POST', body: {} })).status, 404);
   });
 
   await t.test('logout ends the session', async () => {

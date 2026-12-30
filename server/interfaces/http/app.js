@@ -2,14 +2,12 @@
 
 const path = require('path');
 const express = require('express');
-const { ValidationError } = require('./services/errors');
+const { ValidationError } = require('../../domain/errors');
 const { createLoginLimiter } = require('./loginLimiter');
 
-const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const CLIENT_DIR = path.join(__dirname, '..', '..', '..', 'client');
 const SESSION_COOKIE = 'sid';
 const INVALID_LINK_MESSAGE = 'הקישור אינו תקין. יש לפנות למורה.';
-
-function a(){}
 
 function parseCookies(header) {
   const out = {};
@@ -31,7 +29,7 @@ function parseCookies(header) {
 function securityHeaders(req, res, next) {
   res.set({
     'Content-Security-Policy':
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:; " +
+      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
       "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
@@ -110,11 +108,53 @@ function createApp({ services, clock, secureCookies = false }) {
     res.status(201).json({ student });
   });
 
+  api.get('/teacher/settings', requireTeacher, (req, res) => {
+    res.json({ settings: services.settings.getSettings() });
+  });
+
+  api.put('/teacher/settings', requireTeacher, (req, res) => {
+    res.json({ settings: services.settings.updateSettings(req.body || {}) });
+  });
+
+  api.get('/teacher/availability', requireTeacher, (req, res) => {
+    res.json({ windows: services.availability.listWindows() });
+  });
+
+  api.put('/teacher/availability', requireTeacher, (req, res) => {
+    res.json({ windows: services.availability.setWindows((req.body || {}).windows) });
+  });
+
+  api.get('/teacher/lessons', requireTeacher, (req, res) => {
+    res.json(services.lessons.getCalendar({ view: req.query.view, date: req.query.date }));
+  });
+
   // ---- תלמיד (גישה לפי קישור אישי בלבד) ----
-  api.get('/student/:token', (req, res) => {
-    const page = services.students.getStudentPage(req.params.token);
-    if (!page) return res.status(404).json({ error: INVALID_LINK_MESSAGE });
-    res.json({ student: page });
+  function requireStudent(req, res, next) {
+    const student = services.students.findByToken(req.params.token);
+    if (!student) return res.status(404).json({ error: INVALID_LINK_MESSAGE });
+    req.student = student;
+    next();
+  }
+
+  api.get('/student/:token', requireStudent, (req, res) => {
+    res.json({ student: { name: req.student.name } });
+  });
+
+  api.get('/student/:token/slots', requireStudent, (req, res) => {
+    res.json(services.lessons.getAvailableDays());
+  });
+
+  api.get('/student/:token/lessons', requireStudent, (req, res) => {
+    res.json({ lessons: services.lessons.listForStudent(req.student.id) });
+  });
+
+  api.post('/student/:token/lessons/:id/cancel', requireStudent, (req, res) => {
+    res.json({ lesson: services.lessons.cancelByStudent(req.student.id, Number(req.params.id)) });
+  });
+
+  api.post('/student/:token/lessons', requireStudent, (req, res) => {
+    const lesson = services.lessons.book(req.student.id, (req.body || {}).startsAt);
+    res.status(201).json({ lesson });
   });
 
   api.use((req, res) => res.status(404).json({ error: 'לא נמצא' }));
@@ -123,10 +163,10 @@ function createApp({ services, clock, secureCookies = false }) {
 
   // ---- דפים ----
   app.get('/', (req, res) => res.redirect('/admin'));
-  app.get('/admin', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'admin.html')));
+  app.get('/admin', (req, res) => res.sendFile(path.join(CLIENT_DIR, 'admin.html')));
   // אותו דף לכל אסימון, כך שהדף עצמו לא מגלה אם התלמיד קיים
-  app.get('/s/:token', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'student.html')));
-  app.use(express.static(PUBLIC_DIR, { index: false }));
+  app.get('/s/:token', (req, res) => res.sendFile(path.join(CLIENT_DIR, 'student.html')));
+  app.use(express.static(CLIENT_DIR, { index: false }));
 
   // ---- שגיאות ----
   // eslint-disable-next-line no-unused-vars

@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
-const { ValidationError } = require('./errors');
+const { ValidationError } = require('../domain/errors');
 
 // 32 בתים אקראיים = 256 ביט, בקידוד base64url זה 43 תווים
 const TOKEN_BYTES = 32;
@@ -42,9 +42,18 @@ function createStudentService({ db, clock }) {
   );
   const byId = db.prepare('SELECT * FROM students WHERE id = ?');
   const all = db.prepare('SELECT * FROM students ORDER BY name COLLATE NOCASE, id');
-  const byToken = db.prepare('SELECT name FROM students WHERE link_token = ?');
+  const byToken = db.prepare('SELECT id, name FROM students WHERE link_token = ?');
+
+  /** אסימון שגוי ואסימון לא קיים מחזירים null באותה צורה בדיוק */
+  function findByToken(token) {
+    if (typeof token !== 'string' || !TOKEN_PATTERN.test(token)) return null;
+    const row = byToken.get(token);
+    return row ? { id: row.id, name: row.name } : null;
+  }
 
   return {
+    findByToken,
+
     addStudent({ name, phone } = {}) {
       const cleanName = normalizeName(name);
       const cleanPhone = normalizePhone(phone);
@@ -55,17 +64,6 @@ function createStudentService({ db, clock }) {
 
     listStudents() {
       return all.all().map(toStudent);
-    },
-
-    /**
-     * מחזיר רק את מה שהתלמיד עצמו רשאי לראות, או null.
-     * אסימון שגוי ואסימון לא קיים מחזירים אותה תשובה בדיוק.
-     */
-    getStudentPage(token) {
-      if (typeof token !== 'string' || !TOKEN_PATTERN.test(token)) return null;
-      const row = byToken.get(token);
-      if (!row) return null;
-      return { name: row.name };
     },
   };
 }
